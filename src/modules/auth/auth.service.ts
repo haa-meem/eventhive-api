@@ -1,9 +1,11 @@
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 import { pool } from "../../config/db";
-
-import type { SignupInput } from "./auth.validation";
+import { env } from "../../config/env";
 import { AppError } from "../../utils/app-error";
+
+import type { SignupInput, LoginInput } from "./auth.validation";
 
 interface SignupUser {
   id: number;
@@ -13,6 +15,23 @@ interface SignupUser {
   created_at: Date;
   updated_at: Date;
 }
+
+interface LoginUser {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+  role: "attendee" | "organizer";
+}
+
+interface LoginResponseUser {
+  id: number;
+  name: string;
+  email: string;
+  role: "attendee" | "organizer";
+}
+
+//SIGNUP
 
 export const signupUser = async (
   userData: SignupInput,
@@ -55,4 +74,61 @@ export const signupUser = async (
 
     throw error;
   }
+};
+
+//LOGIN
+
+export const loginUser = async (
+  loginData: LoginInput,
+): Promise<{
+  token: string;
+  user: LoginResponseUser;
+}> => {
+  // 1. Find user by email
+  const result = await pool.query(
+    `SELECT id, name, email, password, role
+     FROM users
+     WHERE email = $1`,
+    [loginData.email],
+  );
+
+  const user = result.rows[0] as LoginUser | undefined;
+
+  // 2. Check if user exists
+  if (!user) {
+    throw new AppError(401, "Invalid email or password");
+  }
+
+  // 3. Compare password
+  const isPasswordMatched = await bcrypt.compare(
+    loginData.password,
+    user.password,
+  );
+
+  if (!isPasswordMatched) {
+    throw new AppError(401, "Invalid email or password");
+  }
+
+  // 4. Generate JWT
+  const token = jwt.sign(
+    {
+      id: user.id,
+      role: user.role,
+    },
+    env.jwtSecret,
+    {
+      expiresIn: env.jwtExpiresIn,
+    },
+  );
+
+  // 5. Return token and safe user information
+  return {
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  };
 };
