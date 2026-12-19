@@ -7,7 +7,7 @@ const startServer = async (): Promise<void> => {
     await initializeDatabase();
 
     // Start Express server
-    app.listen(config.port, () => {
+    app.listen(config.port, "0.0.0.0", () => {
       console.log(`EventHive server is running on port ${config.port}`);
     });
   } catch (error) {
