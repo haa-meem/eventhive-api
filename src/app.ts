@@ -7,6 +7,8 @@ import express, {
 import authRouter from "./modules/auth/auth.route";
 import { errorMiddleware } from "./middleware/error.middleware";
 
+import eventRouter from "./modules/event/event.route";
+
 const app: Application = express();
 
 // Middleware
@@ -22,6 +24,7 @@ app.get("/", (req: Request, res: Response) => {
 
 // API routes
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/events", eventRouter);
 
 // Centralized error handling
 app.use(errorMiddleware);
