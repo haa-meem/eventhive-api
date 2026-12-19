@@ -1,7 +1,13 @@
 import type { RequestHandler } from "express";
 
-import { createEventSchema } from "./event.validation";
-import { createEvent, getAllEvents, getEventById } from "./event.service";
+import { createEventSchema, updateEventSchema } from "./event.validation";
+import {
+  createEvent,
+  deleteEvent,
+  getAllEvents,
+  getEventById,
+  updateEvent,
+} from "./event.service";
 import { AppError } from "../../utils/app-error";
 
 export const createEventController: RequestHandler = async (req, res) => {
@@ -51,5 +57,51 @@ export const getSingleEventController: RequestHandler = async (req, res) => {
     success: true,
     message: "Event retrieved successfully",
     data: event,
+  });
+};
+
+export const updateEventController: RequestHandler = async (req, res) => {
+  const eventId = Number(req.params.id);
+
+  if (!Number.isInteger(eventId) || eventId <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const organizerId = req.user?.id;
+
+  if (!organizerId) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  const validatedData = updateEventSchema.parse(req.body);
+
+  const event = await updateEvent(eventId, organizerId, validatedData);
+
+  res.status(200).json({
+    success: true,
+    message: "Event updated successfully",
+    data: event,
+  });
+};
+
+export const deleteEventController: RequestHandler = async (req, res) => {
+  const eventId = Number(req.params.id);
+
+  if (!Number.isInteger(eventId) || eventId <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const organizerId = req.user?.id;
+
+  if (!organizerId) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  await deleteEvent(eventId, organizerId);
+
+  res.status(200).json({
+    success: true,
+    message: "Event deleted successfully",
+    data: null,
   });
 };

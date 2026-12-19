@@ -23,12 +23,14 @@ export const authenticate: RequestHandler = (req, _res, next) => {
   // 1. Get authorization header
   const authHeader = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!authHeader) {
     throw new AppError(401, "Authentication required");
   }
 
   // 2. Extract token
-  const token = authHeader.slice(7).trim();
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : authHeader.trim();
 
   if (!token) {
     throw new AppError(401, "Authentication required");
