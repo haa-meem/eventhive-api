@@ -1,30 +1,10 @@
-import dotenv from "dotenv";
-import path from "node:path";
 import { Pool } from "pg";
-
-// Load environment variables from project root
-dotenv.config({
-  path: path.resolve(process.cwd(), ".env"),
-});
-
-// Validate DATABASE_URL
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is missing from .env file");
-}
-
-// Convert PORT from string to number
-const port = Number(process.env.PORT ?? 3000);
-
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("Invalid PORT configuration");
-}
+import { env } from "./env";
 
 // Export application configuration
 export const config = {
-  port,
-  databaseUrl,
+  port: env.port,
+  databaseUrl: env.databaseUrl,
 };
 
 // Create one reusable PostgreSQL connection pool
