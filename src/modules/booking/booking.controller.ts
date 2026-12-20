@@ -49,8 +49,12 @@ export const getUserBookingsController: RequestHandler = async (req, res) => {
 export const cancelBookingController: RequestHandler = async (req, res) => {
   const bookingId = Number(req.params.id);
 
-  if (!Number.isInteger(bookingId) || bookingId <= 0) {
-    throw new AppError(400, "Invalid booking ID");
+  if (
+    !Number.isSafeInteger(bookingId) ||
+    bookingId <= 0 ||
+    bookingId > 2147483647
+  ) {
+    throw new AppError(400, "Invalid event ID");
   }
 
   const userId = req.user?.id;

@@ -43,7 +43,7 @@ export const getAllEventsController: RequestHandler = async (req, res) => {
 export const getSingleEventController: RequestHandler = async (req, res) => {
   const eventId = Number(req.params.id);
 
-  if (!Number.isInteger(eventId) || eventId <= 0) {
+  if (!Number.isSafeInteger(eventId) || eventId <= 0 || eventId > 2147483647) {
     throw new AppError(400, "Invalid event ID");
   }
 
@@ -63,7 +63,7 @@ export const getSingleEventController: RequestHandler = async (req, res) => {
 export const updateEventController: RequestHandler = async (req, res) => {
   const eventId = Number(req.params.id);
 
-  if (!Number.isInteger(eventId) || eventId <= 0) {
+  if (!Number.isSafeInteger(eventId) || eventId <= 0 || eventId > 2147483647) {
     throw new AppError(400, "Invalid event ID");
   }
 
@@ -93,7 +93,7 @@ export const updateEventController: RequestHandler = async (req, res) => {
 export const deleteEventController: RequestHandler = async (req, res) => {
   const eventId = Number(req.params.id);
 
-  if (!Number.isInteger(eventId) || eventId <= 0) {
+  if (!Number.isSafeInteger(eventId) || eventId <= 0 || eventId > 2147483647) {
     throw new AppError(400, "Invalid event ID");
   }
 

@@ -15,7 +15,7 @@ export const createEventSchema = z.object({
     .min(1, "Category is required")
     .max(100, "Category cannot exceed 100 characters"),
 
-  date: z.coerce.date(),
+  date: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
 
   location: z.string().trim().min(1, "Location is required"),
 
