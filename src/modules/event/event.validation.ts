@@ -1,11 +1,19 @@
 import { z } from "zod";
 
 export const createEventSchema = z.object({
-  title: z.string().trim().min(1, "Title is required"),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Title is required")
+    .max(255, "Title cannot exceed 255 characters"),
 
   description: z.string().trim().min(1, "Description is required"),
 
-  category: z.string().trim().min(1, "Category is required"),
+  category: z
+    .string()
+    .trim()
+    .min(1, "Category is required")
+    .max(100, "Category cannot exceed 100 characters"),
 
   date: z.coerce.date(),
 
@@ -14,9 +22,17 @@ export const createEventSchema = z.object({
   total_seats: z
     .number()
     .int()
-    .positive("Total seats must be greater than zero"),
+    .positive("Total seats must be greater than zero")
+    .max(2147483647, "Total seats exceed the allowed limit"),
 
-  price: z.number().min(0, "Price cannot be negative"),
+  price: z
+    .number()
+    .min(0, "Price cannot be negative")
+    .max(99999999.99, "Price exceeds the allowed limit")
+    .refine(
+      (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-8,
+      "Price can have at most 2 decimal places",
+    ),
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;

@@ -24,18 +24,10 @@ router.post(
   createEventController,
 );
 
-router.patch(
-  "/:id",
-  authenticate,
-  authorizeRole("organizer"),
-  updateEventController,
-);
+// Authentication required.
+// Role and ownership checks happen after event existence is verified.
+router.patch("/:id", authenticate, updateEventController);
 
-router.delete(
-  "/:id",
-  authenticate,
-  authorizeRole("organizer"),
-  deleteEventController,
-);
+router.delete("/:id", authenticate, deleteEventController);
 
 export default router;

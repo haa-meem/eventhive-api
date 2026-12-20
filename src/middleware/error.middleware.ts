@@ -35,7 +35,23 @@ export const errorMiddleware: ErrorRequestHandler = (
     return;
   }
 
-  // 3. Handling unexpected errors
+  // 3. Handling malformed JSON errors
+  if (
+    error instanceof SyntaxError &&
+    "status" in error &&
+    error.status === 400 &&
+    "type" in error &&
+    error.type === "entity.parse.failed"
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid JSON format",
+    });
+
+    return;
+  }
+
+  // 4. Handling unexpected errors
   console.error("Unexpected server error:", error);
 
   res.status(500).json({

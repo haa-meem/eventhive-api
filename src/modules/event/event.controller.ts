@@ -67,11 +67,17 @@ export const updateEventController: RequestHandler = async (req, res) => {
     throw new AppError(400, "Invalid event ID");
   }
 
-  const organizerId = req.user?.id;
+  const existingEvent = await getEventById(eventId);
 
-  if (!organizerId) {
-    throw new AppError(401, "Authentication required");
+  if (!existingEvent) {
+    throw new AppError(404, "Event not found");
   }
+
+  if (req.user?.role !== "organizer") {
+    throw new AppError(403, "Only organizers can update events");
+  }
+
+  const organizerId = req.user.id;
 
   const validatedData = updateEventSchema.parse(req.body);
 
@@ -91,11 +97,17 @@ export const deleteEventController: RequestHandler = async (req, res) => {
     throw new AppError(400, "Invalid event ID");
   }
 
-  const organizerId = req.user?.id;
+  const existingEvent = await getEventById(eventId);
 
-  if (!organizerId) {
-    throw new AppError(401, "Authentication required");
+  if (!existingEvent) {
+    throw new AppError(404, "Event not found");
   }
+
+  if (req.user?.role !== "organizer") {
+    throw new AppError(403, "Only organizers can delete events");
+  }
+
+  const organizerId = req.user.id;
 
   await deleteEvent(eventId, organizerId);
 
